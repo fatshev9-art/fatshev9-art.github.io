@@ -33,13 +33,19 @@ function DirHero({ d, onLead }) {
         <Breadcrumbs d={d} />
         <div className="dhero-inner">
         <div>
-          <span className="eyebrow">Новосибирск · {d.crumb.toLowerCase()}</span>
+          <span className="eyebrow">{d.crumb}, Новосибирск</span>
           <h1 style={{ marginTop: 18 }}>{d.h1}</h1>
           <p className="dhero-lead">{d.lead}</p>
-          <div className="dhero-price">
-            <span className="val">{d.priceFrom}</span>
-            <span className="with">{d.priceWith}</span>
-          </div>
+          {d.splitPrices ? (
+            <div className="dhero-pair">
+              {d.priceTable.map((row) => <span key={row.svc}>{row.svc} <b>{row.price}</b></span>)}
+            </div>
+          ) : (
+            <div className="dhero-price">
+              <span className="val">{d.priceFrom}</span>
+              <span className="with">{d.priceWith}</span>
+            </div>
+          )}
           <ul className="dhero-bullets">
             {d.bullets.map((b) => <li key={b}><I.checkCircle className="ic" /> {b}</li>)}
           </ul>
@@ -47,15 +53,21 @@ function DirHero({ d, onLead }) {
             <button className="btn btn-primary btn-lg" onClick={() => onLead()}>Бесплатный замер</button>
           </div>
         </div>
-        <div className="dhero-art">
+        <div className={"dhero-art" + (d.heroContain ? " show-product" : "")}>
           <div className="hero-card">
             <Ph label={d.heroPhoto} icon="camera" img={d.heroImg} eager style={{ height: 380 }} />
           </div>
           <div className="hero-badge b1">
-            <div>
-              <div className="big">{d.priceFrom}</div>
-              <small>{d.priceWith}</small>
-            </div>
+            {d.splitPrices ? (
+              <div className="dir-pair">
+                {d.priceTable.map((row) => <span key={row.svc}>{row.svc} <b>{row.price}</b></span>)}
+              </div>
+            ) : (
+              <div>
+                <div className="big">{d.priceFrom}</div>
+                <small>{d.priceWith}</small>
+              </div>
+            )}
           </div>
           <div className="hero-badge b2">
             <div>
@@ -70,12 +82,56 @@ function DirHero({ d, onLead }) {
   );
 }
 
+function ServicePhotos({ onLead }) {
+  const key = window.LIORA_DIRECTION || "okna";
+  const groups = key === "mebel" ? ["mebel", "shkafy", "garderobnye"]
+    : key === "balkony" ? ["balkony", "loggii"] : [key];
+  const anchor = () => window.location.hash.slice(1);
+  const [selected, setSelected] = React.useState(() => groups.includes(anchor()) ? anchor() : key);
+  const section = React.useRef(null);
+  React.useEffect(() => {
+    const follow = () => {
+      if (groups.includes(anchor())) {
+        setSelected(anchor());
+        section.current.scrollIntoView({ block: "start" });
+      }
+    };
+    follow();
+    window.addEventListener("hashchange", follow);
+    return () => window.removeEventListener("hashchange", follow);
+  }, [key]);
+  const group = CATALOG[selected];
+  return (
+    <div className="service-photos" ref={section}>
+      {groups.length > 1 &&
+        <div className="chips" role="group" aria-label="Выберите раздел с фотографиями">
+          {groups.map((id) => (
+            <button key={id} id={id} type="button" className={"chip" + (id === selected ? " on" : "")}
+                aria-pressed={id === selected} onClick={() => {
+                  setSelected(id);
+                  history.replaceState(null, "", "#" + id);
+                }}>{CATALOG[id].title}</button>
+          ))}
+        </div>}
+      <p className="photo-note">{group.note}</p>
+      <PhotoGallery key={selected} group={group} onLead={onLead} />
+    </div>
+  );
+}
+
 function SubcatListing({ d, onLead }) {
   const [activeChip, setActiveChip] = React.useState(0);
-  const [sort, setSort] = React.useState("pop");
-  const [shown, setShown] = React.useState(d.cats.length);
-
-  const visible = d.cats.slice(0, shown);
+  const [zoom, setZoom] = React.useState(null);
+  const visible = d.cats.filter((c) => {
+    if (!activeChip || !d.chips) return true;
+    const chip = d.chips[activeChip];
+    if (chip === "Хит продаж") return c.badge === "hit";
+    if (chip === "Для балкона") return /на балкон|Алюминиевые окна/.test(c.title);
+    if (chip === "Тёплые") return /Тёплые окна|Окна в квартиру/.test(c.title);
+    if (chip === "Классика") return c.title.startsWith("Классические");
+    return c.title.toLowerCase().includes(chip.toLowerCase());
+  });
+  const photos = visible.filter((c) => c.img);
 
   return (
     <section className="section" id="catalog" data-screen-label="Подкатегории направления">
@@ -86,11 +142,12 @@ function SubcatListing({ d, onLead }) {
           <p>{d.subLead}</p>
         </div>
 
+        <ServicePhotos onLead={onLead} />
         <div className="listing-bar">
           {d.chips ? (
-            <div className="chips" role="tablist" aria-label="Быстрые фильтры">
+            <div className="chips" role="group" aria-label="Быстрые фильтры">
               {d.chips.map((c, i) => (
-                <button key={c} className={"chip" + (i === activeChip ? " on" : "")} onClick={() => setActiveChip(i)}>{c}</button>
+                <button type="button" aria-pressed={i === activeChip} key={c} className={"chip" + (i === activeChip ? " on" : "")} onClick={() => setActiveChip(i)}>{c}</button>
               ))}
             </div>
           ) : <div className="chips" />}
@@ -98,12 +155,15 @@ function SubcatListing({ d, onLead }) {
 
         <div className="cat-grid">
           {visible.map((c) => (
-            <div className="cat-card" key={c.title}>
+            <div className={"cat-card" + (c.img ? "" : " cat-text-only")} key={c.title}>
               <div className="cat-badges">
                 {c.badge === "hit" && <span className="cat-badge hit">Хит</span>}
                 {c.badge === "new" && <span className="cat-badge new">Новинка</span>}
               </div>
-              <Ph label={c.title} icon={c.icon} img={c.img} style={{ height: 150 }} />
+              {c.img && <button type="button" className={"cat-open" + (d.heroContain ? " fit" : "")} aria-label={"Увеличить фото. " + c.title}
+                  aria-haspopup="dialog" onClick={() => setZoom(photos.indexOf(c))}>
+                <Ph label={c.title} icon={c.icon} img={c.img} style={{ height: 150 }} />
+              </button>}
               <div className="cat-body">
                 <h3>{c.title}</h3>
                 <p className="desc">{c.desc}</p>
@@ -112,19 +172,14 @@ function SubcatListing({ d, onLead }) {
               {c.href ? (
                 <a className="btn btn-outline" href={c.href}>Подробнее</a>
               ) : (
-                <button className="btn btn-outline" onClick={() => onLead(d.crumb + " · " + c.title)}>Заказать расчёт</button>
+                <button className="btn btn-outline" onClick={() => onLead(optionName(d.crumb, c.title))}>Заказать расчёт</button>
               )}
             </div>
           ))}
         </div>
 
-        {shown < d.cats.length && (
-          <div className="listing-more">
-            <button className="btn btn-ghost btn-lg" onClick={() => setShown(d.cats.length)}>
-              Показать ещё&nbsp;{d.cats.length - shown} <I.chevron style={{ width: 18, height: 18 }} />
-            </button>
-          </div>
-        )}
+        {zoom !== null && <Lightbox items={photos} subject={d.crumb} index={zoom} onClose={() => setZoom(null)}
+          onNav={setZoom} onPick={(it) => { setZoom(null); onLead(optionName(d.crumb, it.title)); }} />}
 
         <div style={{ marginTop: 48 }}>
           <h3 style={{ fontSize: 24 }}>Линейки от эконома до премиума</h3>
@@ -166,14 +221,14 @@ function CtaStrip({ onCalc }) {
 }
 
 function PriceComposition({ d }) {
-  const hasDetail = d.priceTable.some((r) => r.detail && r.detail !== "—");
+  const hasDetail = d.priceTable.some((r) => r.detail);
   return (
     <section className="section" id="prices" data-screen-label="Цены и состав услуги">
       <div className="wrap">
         <div className="sec-head">
           <span className="eyebrow">Цены и состав</span>
           <h2 className="h-sec" style={{ marginTop: 16 }}>{d.priceTableTitle}</h2>
-          <p>Цена за единицу и состав стандартной установки: без сюрпризов в смете.</p>
+          <p>{d.splitPrices ? "В таблице указаны цены на остекление. Стоимость отделки рассчитаем отдельно после замера." : "В таблице указана цена за единицу. Ниже перечислены работы, которые входят в установку."}</p>
         </div>
 
         <div className="price-wrap">
@@ -229,7 +284,7 @@ function ReadySolutions({ d, onLead }) {
                   <span className="from">от</span>
                   <span className="val">{r.from}</span>
                 </div>
-                <button className="btn btn-primary btn-block" onClick={() => onLead(d.crumb + " · " + r.title)}>Заказать пакет</button>
+                <button className="btn btn-primary btn-block" onClick={() => onLead(optionName(d.crumb, r.title))}>Заказать пакет</button>
               </div>
             </div>
           ))}

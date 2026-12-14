@@ -100,21 +100,14 @@ function PolicyBody() {
 
 function PolicyApp() {
   const [calcOpen, setCalcOpen] = React.useState(false);
-  const [preset, setPreset] = React.useState("");
-  const goLead = (direction) => {
-    if (typeof direction === "string") setPreset(direction);
-    const el = document.getElementById("lead");
-    if (el) {
-      const y = el.getBoundingClientRect().top + window.pageYOffset - 70;
-      window.scrollTo({ top: y, behavior: "smooth" });
-    }
-  };
+
+  const goLead = openLead;
   return (
     <div className="liora" data-character="warm"
       style={{ "--r-sm": "10px", "--r-md": "16px", "--r-lg": "24px", "--r-xl": "32px" }}>
       <Header onLead={goLead} />
       <PolicyBody />
-      <LeadForm presetDirection={preset} />
+      <LeadForm />
       <Footer />
       <Calculator open={calcOpen} onClose={() => setCalcOpen(false)} />
       <MobileBar onLead={goLead} />

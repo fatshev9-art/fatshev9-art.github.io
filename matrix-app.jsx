@@ -1,15 +1,14 @@
-
 function MatrixHeadline() {
   return (
-    <section className="mx-hero" data-screen-label="Матрица направлений">
-      <div className="wrap">
-        <span className="eyebrow">Новосибирск · всё для дома</span>
-        <h1 className="mx-h1">Всё для дома в Новосибирске: <span className="mark">от окон до мебели на заказ</span></h1>
-        <p className="mx-hero-lead">
-          Окна, лоджии, балконы и витражи; кухни, гардеробные, шкафы-купе и другая мебель на заказ;
-          двери, тёплые полы и натяжные потолки.
-          Нажмите на нужное: внутри цены, варианты и заявка. Листать весь сайт не нужно.
-        </p>
+    <section className="mx-hero">
+      <div className="wrap mx-cover">
+        <div className="mx-copy">
+          <span className="eyebrow">Бесплатный замер</span>
+          <h1 className="mx-h1">Всё для дома <span className="mark">в&nbsp;Новосибирске</span></h1>
+          <p className="mx-hero-lead">Установим окна, двери и натяжные потолки. Сделаем кухню и другую мебель по вашим размерам.</p>
+          <a href="#directions" className="btn btn-primary mx-see">Смотреть фото и цены <I.arrow style={{ width: 18, height: 18 }} /></a>
+        </div>
+        <img className="mx-photo" src="img/living-room.webp" alt="Светлая гостиная с эркерными окнами, серым диваном и деревянной стеновой панелью" width="1170" height="765" loading="eager" />
       </div>
     </section>
   );
@@ -18,151 +17,65 @@ function MatrixHeadline() {
 const MX_DIR = Object.fromEntries(DIRECTIONS.map((d) => [d.key, d]));
 const MX_TILES = [
   MX_DIR.okna,
-  { key: "balkony", icon: "loggia", title: "Лоджии", desc: "Остекление и отделка под ключ",
-    price: MX_DIR.balkony.price, unit: MX_DIR.balkony.unit, href: MX_DIR.balkony.href,
-    only: ["Холодное остекление", "Тёплое остекление", "Панорамное остекление", "Отделка под ключ", "Утепление балкона"],
-    rename: { "Утепление балкона": "Утепление лоджии" },
-    iconMap: { "Холодное остекление": "loggia" },
-    subTitle: "Какое остекление лоджии вам нужно",
-    subLead: "Алюминиевое остекление для хранения или тёплое на ПВХ-профиле для жилой комнаты, панорамное в пол, утепление и отделка под ключ." },
-  Object.assign({}, MX_DIR.balkony, { title: "Балконы" }),
+  { ...MX_DIR.balkony, key: "loggii", title: "Лоджии", price: MX_DIR.balkony.loggiaPrice, icon: "loggia" },
+  { ...MX_DIR.balkony, title: "Балконы" },
   MX_DIR.vitrazhi,
-  { key: "kuhni", icon: "kitchen", img: "img/pf-7.jpg", title: "Кухни", desc: "Прямые, угловые, П-образные и с островом",
-    price: "17 000 руб.", unit: "/м²", href: "/kuhni" },
-  { key: "mebel", icon: "dressing", img: "img/pf-8.jpg", title: "Гардеробные", desc: "Гардеробные комнаты и прихожие по вашим размерам",
-    price: "12 000 руб.", unit: "/м²", href: "/mebel",
-    only: ["Гардеробные на заказ", "Прихожие на заказ"],
-    subTitle: "Какая гардеробная или прихожая вам нужна",
-    subLead: "Гардеробная со стеллажами, штангами и полками или прихожая со шкафом, вешалкой и зеркалом. Соберём по вашим размерам." },
-  { key: "mebel", icon: "wardrobe", img: "img/pf-9.jpg", title: "Шкафы-купе", desc: "Встроенные и корпусные, по вашим размерам",
-    price: "12 000 руб.", unit: "/м²", href: "/mebel",
-    only: ["Шкафы-купе на заказ", "Встроенные шкафы"],
-    subTitle: "Какой шкаф-купе вам нужен",
-    subLead: "Соберём встроенный или корпусный шкаф-купе по вашим размерам. Двери с зеркалом или из ЛДСП." },
+  { key: "kuhni", icon: "kitchen", title: "Кухни", price: "17 000 руб.", unit: "/м²", href: "/kuhni" },
+  { key: "garderobnye", icon: "dressing", title: "Гардеробные", price: "12 000 руб.", unit: "/м²", href: "/mebel" },
+  { key: "shkafy", icon: "wardrobe", title: "Шкафы-купе", price: "12 000 руб.", unit: "/м²", href: "/mebel" },
   MX_DIR.mebel,
   MX_DIR.dveri_vhod, MX_DIR.dveri_mk, MX_DIR.teplyy_pol, MX_DIR.potolki,
 ];
 
-function MatrixCat({ dirTitle, c, onLead }) {
-  const Ic = I[c.icon];
-  const inner = (
-    <>
-      <span className="mx-cat-media">
-        {c.img
-          ? <img src={c.img} alt="" loading="lazy" />
-          : <span className="mx-cat-ic">{Ic ? <Ic /> : null}</span>}
-      </span>
-      <span className="mx-cat-t">{c.title}</span>
-      <span className="mx-cat-go">{c.href ? "Подробнее" : "Рассчитать"}</span>
-    </>
-  );
-  return c.href
-    ? <a className="mx-cat" href={c.href}>{inner}</a>
-    : <button type="button" className="mx-cat" onClick={() => onLead(dirTitle + " · " + c.title)}>{inner}</button>;
-}
-
 function MatrixGrid({ onLead }) {
   const [sel, setSel] = React.useState(null);
-  const [rowEnd, setRowEnd] = React.useState(null);
-  const panelRef = React.useRef(null);
+  const [columns, setColumns] = React.useState(4);
   const gridRef = React.useRef(null);
-
-  const toggle = (i) => setSel((cur) => (cur === i ? null : i));
-
-  const calcRowEnd = React.useCallback(() => {
-    if (sel === null || !gridRef.current) { setRowEnd(null); return; }
-    const tiles = Array.prototype.slice.call(gridRef.current.querySelectorAll(".mx-tile"));
-    if (!tiles[sel]) { setRowEnd(null); return; }
-    const top = tiles[sel].offsetTop;
-    let end = sel;
-    for (let i = sel; i < tiles.length; i++) {
-      if (Math.abs(tiles[i].offsetTop - top) < 4) end = i;
-      else break;
-    }
-    setRowEnd(end);
-  }, [sel]);
-
-  React.useLayoutEffect(() => { calcRowEnd(); }, [calcRowEnd]);
-
-  React.useEffect(() => {
-    const onResize = () => calcRowEnd();
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [calcRowEnd]);
-
-  React.useEffect(() => {
-    if (sel === null || !panelRef.current) return;
-    panelRef.current.focus({ preventScroll: true });
+  const panelRef = React.useRef(null);
+  const close = () => {
+    const tile = gridRef.current.querySelector('[aria-expanded="true"]');
+    setSel(null);
+    if (tile) tile.focus();
+  };
+  React.useLayoutEffect(() => {
+    const el = gridRef.current;
+    const measure = () => setColumns(getComputedStyle(el).gridTemplateColumns.split(" ").length || 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  React.useLayoutEffect(() => {
     const el = panelRef.current;
-    const id = window.setTimeout(() => {
-      const r = el.getBoundingClientRect();
-      const header = 90;                       // липкая шапка
-      const visible = window.innerHeight - header;
-      if (r.top < header || r.bottom > window.innerHeight) {
-        const y = r.top + window.pageYOffset - header - 12;
-        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
-      } else if (r.height > visible) {
-        const y = r.top + window.pageYOffset - header - 12;
-        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+    if (sel === null || !el || document.querySelector("dialog[open]")) return;
+    el.focus({ preventScroll: true });
+    const frame = window.requestAnimationFrame(() => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < 86 || rect.bottom > window.innerHeight - 76) {
+        el.scrollIntoView({ block: "start", behavior: scrollMode() });
       }
-    }, 60);
-    return () => window.clearTimeout(id);
-  }, [sel, rowEnd]);
-
-  React.useEffect(() => {
-    if (sel === null) return;
-    const onKey = (e) => { if (e.key === "Escape") setSel(null); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [sel]);
-
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [sel, columns]);
   const dir = sel === null ? null : MX_TILES[sel];
-  const data = dir && typeof DIR_DATA !== "undefined" ? DIR_DATA[dir.key] : null;
-  let cats = (data && data.cats) || [];
-  if (dir && dir.only) {
-    const picked = cats.filter((c) => dir.only.includes(c.title));
-    if (picked.length) cats = picked;   // если названия разъехались, показываем всё направление
-  }
-  if (dir && (dir.rename || dir.iconMap)) {
-    cats = cats.map((c) => Object.assign({}, c,
-      dir.rename && dir.rename[c.title] ? { title: dir.rename[c.title] } : null,
-      dir.iconMap && dir.iconMap[c.title] ? { icon: dir.iconMap[c.title] } : null));
-  }
-  const headTitle = (dir && dir.subTitle) || (data && data.subTitle) || (dir && dir.title) || "";
-  const headLead = (dir && dir.subLead) || (data && data.subLead) || (dir && dir.desc) || "";
-
-  const panel = dir === null ? null : (
-    <div className="mx-panel" id="mx-panel" ref={panelRef} tabIndex={-1} role="region" aria-label={dir.title}>
+  const group = dir && CATALOG[dir.key];
+  const rowEnd = sel === null ? -1 : Math.min((Math.floor(sel / columns) + 1) * columns, MX_TILES.length) - 1;
+  const panel = dir && (
+    <div className="mx-panel" id="mx-panel" ref={panelRef} tabIndex={-1} role="region" aria-labelledby="mx-panel-title"
+         onKeyDown={(e) => { if (e.key === "Escape" && !e.defaultPrevented && !e.target.closest("dialog")) close(); }}>
       <div className="mx-panel-head">
-        <span className="mx-panel-ic">{I[dir.icon] ? React.createElement(I[dir.icon]) : null}</span>
+        <span className="mx-panel-ic" aria-hidden="true">{React.createElement(I[dir.icon])}</span>
         <div className="mx-panel-headtext">
-          <h3>{headTitle}</h3>
-          <p>{headLead}</p>
+          <h3 id="mx-panel-title">{dir.title}</h3>
+          <p>{group.note}</p>
         </div>
-        <button type="button" className="mx-panel-close" onClick={() => setSel(null)} aria-label="Закрыть">×</button>
+        <button type="button" className="mx-panel-close" onClick={close} aria-label="Закрыть раздел">×</button>
       </div>
-
-      {cats.length > 0 ? (
-        <div className="mx-cats-wrap">
-          <div className="mx-cats">
-            {cats.map((c) => (
-              <MatrixCat key={c.title} dirTitle={dir.title} c={c} onLead={onLead} />
-            ))}
-          </div>
-        </div>
-      ) : (
-        <div className="mx-panel-fallback">
-          <Ph label={dir.title} icon={dir.icon} img={dir.img} style={{ height: 220 }} />
-          <p>{dir.desc}. {dir.price}{dir.unit || ""}.</p>
-        </div>
-      )}
-
+      <PhotoGallery key={dir.key} group={group} onLead={onLead} />
       <div className="mx-panel-foot">
-        <span className="mx-panel-foot-note">
-          Точную цену посчитает замерщик бесплатно.
-        </span>
+        <span className="mx-panel-foot-note"><b>{dir.price}{dir.unit}</b>Замер бесплатно</span>
         <span className="mx-panel-foot-cta">
-          {dir.href && <a className="btn btn-outline" href={dir.href}>Все варианты и цены <I.arrow style={{ width: 15, height: 15 }} /></a>}
+          <a className="btn btn-outline" href={dir.href + (dir.key === "loggii" || dir.key === "shkafy" || dir.key === "garderobnye" ? "#" + dir.key : "")}>Варианты и цены <I.arrow style={{ width: 15, height: 15 }} /></a>
           <button type="button" className="btn btn-primary" onClick={() => onLead(dir.title)}>Записаться на замер</button>
         </span>
       </div>
@@ -170,31 +83,30 @@ function MatrixGrid({ onLead }) {
   );
 
   return (
-    <section className="section mx-sec" id="directions">
+    <section className="section mx-sec" id="directions" aria-labelledby="mx-heading">
       <div className="wrap">
-        <div className="mx-grid" ref={gridRef} role="group" aria-label="Направления, выберите нужное">
+        <h2 id="mx-heading">Фото и цены</h2>
+        <div className="mx-grid" ref={gridRef} role="group" aria-label="Направления">
           {MX_TILES.map((d, i) => {
-            const Ic = I[d.icon];
             const active = sel === i;
+            const group = CATALOG[d.key];
+            const photo = group.items[group.cover || 0];
             return (
-              <React.Fragment key={d.title}>
-                <button
-                  type="button"
-                  className={"mx-tile" + (active ? " is-active" : "")}
-                  onClick={() => toggle(i)}
-                  aria-expanded={active}
-                  aria-controls="mx-panel"
-                >
-                  <span className="mx-ic">{Ic ? <Ic /> : null}</span>
+              <React.Fragment key={d.key}>
+                <button type="button" className={"mx-tile" + (active ? " is-active" : "")}
+                    onClick={() => setSel(active ? null : i)} aria-expanded={active}
+                    aria-controls={active ? "mx-panel" : undefined}>
+                  <span className={"mx-photo-tile" + (photo.contain ? " fit" : "")}>
+                    <img src={photo.img} alt="" loading="lazy" decoding="async" />
+                  </span>
                   <span className="mx-tile-title">{d.title}</span>
                   <span className="mx-tile-price">{d.price}{d.unit}</span>
-                  <span className="mx-tile-mark" aria-hidden="true">{active ? "–" : "+"}</span>
+                  <span className="mx-tile-mark" aria-hidden="true">{active ? "−" : "+"}</span>
                 </button>
-                {panel && rowEnd === i ? panel : null}
+                {rowEnd === i ? panel : null}
               </React.Fragment>
             );
           })}
-          {panel && rowEnd === null ? panel : null}
         </div>
       </div>
     </section>
@@ -206,15 +118,15 @@ function PaymentMatrix({ onLead }) {
     { icon: "doc",         t: "Кредит",    d: "Поможем оформить банковский кредит", lead: "Оплата: кредит" },
     { icon: "percent",     t: "Рассрочка", d: "Оплата частями, условия уточним", lead: "Оплата: рассрочка" },
     { icon: "wallet",      t: "Долями",    d: "Платите по мере выполнения этапов", lead: "Оплата: долями" },
-    { icon: "checkCircle", t: "Оплата",    d: "Картой, наличными или по счёту",  lead: "Оплата: полная" },
+    { icon: "checkCircle", t: "По ссылке", d: "Запросить ссылку на оплату по договору", lead: BILL_REQUEST },
   ];
   return (
-    <section className="section mx-pay-sec" id="payment" data-screen-label="Оплата: 4 способа">
+    <section className="section mx-pay-sec" id="payment" data-screen-label="Условия оплаты">
       <div className="wrap">
         <div className="sec-head">
           <span className="eyebrow">Удобная оплата</span>
-          <h2 className="h-sec" style={{ marginTop: 16 }}>Четыре способа оплаты на выбор</h2>
-          <p>Способ оплаты выбираете вы. Условия рассрочки и кредита подбираем вместе с банком-партнёром при оформлении договора.</p>
+          <h2 className="h-sec" style={{ marginTop: 16 }}>Как оплатить заказ</h2>
+          <p>Уточните условия кредита и рассрочки или запросите ссылку на оплату. Менеджер проверит, доступен ли выбранный способ для вашего заказа.</p>
         </div>
         <div className="mx-pay-row">
           {PAYS.map((p) => {
@@ -228,7 +140,7 @@ function PaymentMatrix({ onLead }) {
             );
           })}
         </div>
-        <div className="mx-pay-note"><I.checkCircle className="ic" /> Нажмите нужный способ: оставите заявку, и мы подскажем, как оформить</div>
+        <div className="mx-pay-note"><I.checkCircle className="ic" /> Также можно заплатить наличными, картой или по счёту.</div>
       </div>
     </section>
   );
@@ -236,16 +148,9 @@ function PaymentMatrix({ onLead }) {
 
 function MatrixApp() {
   const [calcOpen, setCalcOpen] = React.useState(false);
-  const [preset, setPreset] = React.useState("");
 
-  const goLead = (direction) => {
-    if (typeof direction === "string") setPreset(direction);
-    const el = document.getElementById("lead");
-    if (el) {
-      const y = el.getBoundingClientRect().top + window.pageYOffset - 70;
-      window.scrollTo({ top: y, behavior: "smooth" });
-    }
-  };
+
+  const goLead = openLead;
 
   return (
     <div
@@ -265,7 +170,7 @@ function MatrixApp() {
       <Why />
       <About onLead={goLead} />
       <Stages />
-      <LeadForm presetDirection={preset} />
+      <LeadForm />
       <Footer />
       <Calculator open={calcOpen} onClose={() => setCalcOpen(false)} />
       <MobileBar onLead={goLead} />

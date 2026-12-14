@@ -255,7 +255,7 @@ function About({ onLead }) {
       <div className="wrap">
         <div className="about-grid">
           <div className="about-photo">
-            <img src="img/svetlana.jpg" width="379" height="447" loading="lazy"
+            <img src="img/svetlana-10.webp" width="1277" height="1920" loading="lazy"
               alt="Светлана Полежаева, руководитель компании ЛИОРА" />
           </div>
           <div className="about-text">

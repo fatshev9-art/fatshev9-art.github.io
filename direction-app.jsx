@@ -83,7 +83,9 @@ function injectJsonLd(d) {
       name: d.crumb + " в Новосибирске", areaServed: "Новосибирск",
       provider: { "@type": "HomeAndConstructionBusiness", name: "ЛИОРА", telephone: PHONE, email: EMAIL, areaServed: "Новосибирск",
         address: { "@type": "PostalAddress", streetAddress: "ул. Вознесенская, 4", addressLocality: "Кольцово", addressRegion: "Новосибирская область", addressCountry: "RU" } },
-      offers: { "@type": "Offer", price: plainPrice(d.priceFrom), priceCurrency: "RUB", description: "Цена " + d.priceFrom + (d.priceWith ? ", " + d.priceWith : "") },
+      offers: d.splitPrices
+        ? d.priceTable.map((row) => ({ "@type": "Offer", name: row.svc, price: plainPrice(row.price), priceCurrency: "RUB" }))
+        : { "@type": "Offer", price: plainPrice(d.priceFrom), priceCurrency: "RUB", description: "Цена " + d.priceFrom + (d.priceWith ? ", " + d.priceWith : "") },
     },
     {
       "@context": "https://schema.org", "@type": "FAQPage",
@@ -105,7 +107,7 @@ function injectJsonLd(d) {
 function DirApp() {
   const [t, setTweak] = useTweaks(DIR_TWEAK_DEFAULTS);
   const [calcOpen, setCalcOpen] = React.useState(false);
-  const [preset, setPreset] = React.useState("");
+
 
   const character = DIR_CHARACTERS[t.character] || "warm";
   const dirKey = window.LIORA_DIRECTION || "okna";
@@ -119,14 +121,7 @@ function DirApp() {
     m.content = d.description;
   }, [dirKey]);
 
-  const goLead = (what) => {
-    if (typeof what === "string") setPreset(what);
-    const el = document.getElementById("lead");
-    if (el) {
-      const y = el.getBoundingClientRect().top + window.pageYOffset - 70;
-      window.scrollTo({ top: y, behavior: "smooth" });
-    }
-  };
+  const goLead = openLead;
   const openCalc = () => setCalcOpen(true);
 
   return (
@@ -147,7 +142,7 @@ function DirApp() {
       <PromoFinance d={d} onLead={goLead} />
       <Brands d={d} />
       <FAQ d={d} />
-      <LeadForm presetDirection={preset || d.crumb} />
+      <LeadForm presetDirection={d.crumb} />
       <SeoText d={d} related={RELATED[dirKey]} />
       <Footer />
 

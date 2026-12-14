@@ -255,14 +255,14 @@ I.wardrobe = (p) => (
 );
 
 const DIRECTIONS = [
-  { key: "okna",       icon: "window",   img: "img/dir-okna.jpg",    title: "Пластиковые окна",  desc: "Замер, доставка и установка за 1 день", price: "20 000 руб.", unit: "/м²", href: "/okna" },
-  { key: "balkony",    icon: "balcony",  img: "img/dir-balkon.jpg",  title: "Балконы и лоджии",  desc: "Остекление, утепление и отделка под ключ", price: "70 000 руб.", unit: "", href: "/balkony" },
-  { key: "vitrazhi",   icon: "vitrage",  img: "img/dir-vitrazh.jpg", title: "Витражи",           desc: "Декоративное остекление для дома и офиса", price: "15 000 руб.", unit: "/м²", href: "/vitrazhi" },
-  { key: "teplyy_pol", icon: "heat",     img: "img/dir-teplo.jpg", title: "Тёплые полы",       desc: "Электрические и инфракрасные, под любое покрытие", price: "8 000 руб.", unit: "/м²", href: "/teplyy-pol" },
-  { key: "dveri_vhod", icon: "doorEntry",     img: "img/dir-dveri.jpg",   title: "Входные двери",     desc: "Металлические, с установкой и надёжным замком", price: "40 000 руб.", unit: "", href: "/dveri-vhodnye" },
-  { key: "dveri_mk",   icon: "doorInterior",     img: "img/dir-dveri.jpg",   title: "Межкомнатные двери", desc: "Экошпон, массив и шпон, с установкой", price: "15 000 руб.", unit: "", href: "/dveri-mezhkomnatnye" },
-  { key: "potolki",    icon: "ceiling",  img: "img/dir-potolki.jpg", title: "Натяжные потолки",  desc: "Матовые, глянцевые, сатиновые. Установка без пыли", price: "1 300 руб.", unit: "/м²", href: "/potolki" },
-  { key: "mebel",      icon: "furniture",img: "img/dir-mebel.jpg", title: "Мебель на заказ",   desc: "Кухни, шкафы-купе, гардеробные по вашим размерам", price: "10 000 руб.", unit: "/м²", href: "/mebel" },
+  { key: "okna",       icon: "window",   img: "img/catalog/window-door.webp",    title: "Пластиковые окна",  desc: "Замер, изготовление и установка", price: "12 000 руб.", unit: "/м²", href: "/okna" },
+  { key: "balkony",    icon: "balcony",  img: "img/okna/cat-balkon.webp",  title: "Балконы и лоджии",  desc: "Остекление, утепление и отделка под ключ", price: "17 000 руб.", loggiaPrice: "20 000 руб.", unit: "", href: "/balkony" },
+  { key: "vitrazhi",   icon: "vitrage",  img: "img/catalog/glass-window.webp", title: "Витражи",           desc: "Декоративное остекление для дома и офиса", price: "15 000 руб.", unit: "/м²", href: "/vitrazhi" },
+  { key: "teplyy_pol", icon: "heat",     img: "img/catalog/floor-1.webp", title: "Тёплые полы",       desc: "Электрические и инфракрасные системы обогрева", price: "8 000 руб.", unit: "/м²", href: "/teplyy-pol" },
+  { key: "dveri_vhod", icon: "doorEntry",     img: "img/catalog/entry-1.webp",   title: "Входные двери",     desc: "Металлические, с установкой и надёжным замком", price: "14 000 руб.", unit: "", href: "/dveri-vhodnye" },
+  { key: "dveri_mk",   icon: "doorInterior",     img: "img/catalog/interior-2.webp",   title: "Межкомнатные двери", desc: "Экошпон, массив и шпон, с установкой", price: "6 000 руб.", unit: "", href: "/dveri-mezhkomnatnye" },
+  { key: "potolki",    icon: "ceiling",  img: "img/potolok-2.jpg", title: "Натяжные потолки",  desc: "Матовые, глянцевые, сатиновые. Установка без пыли", price: "800 руб.", unit: "/м²", href: "/potolki" },
+  { key: "mebel",      icon: "furniture",img: "img/catalog/mebel-1.webp", title: "Мебель на заказ",   desc: "Тумбы, стеллажи и комоды по вашим размерам", price: "10 000 руб.", unit: "/м²", href: "/mebel" },
 ];
 
 const NUMBERS = [

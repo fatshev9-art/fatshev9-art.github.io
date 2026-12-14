@@ -56,7 +56,7 @@ function Hero({ onLead, onCalc }) {
     <section className="hero" data-screen-label="Первый экран">
       <div className="wrap hero-inner">
         <div>
-          <span className="eyebrow">Новосибирск · всё для дома</span>
+          <span className="eyebrow">Всё для дома в Новосибирске</span>
           <h1 style={{ marginTop: 22 }}>
             Всё для дома, <span className="mark">от окон до мебели на заказ</span>
           </h1>
@@ -110,15 +110,22 @@ function Directions({ onLead }) {
           {DIRECTIONS.map((d) => {
             const Ic = I[d.icon];
             return (
-              <a className="dir-card" href={d.href || "#lead"} key={d.title} onClick={d.href ? undefined : (e) => { e.preventDefault(); onLead(d.title); }}>
+              <a className={"dir-card" + (d.key.startsWith("dveri") ? " show-product" : "")} href={d.href || "#lead"} key={d.title} onClick={d.href ? undefined : (e) => { e.preventDefault(); onLead(d.title); }}>
                 <Ph label={d.title} icon={d.icon} img={d.img} style={{ height: 132 }} />
                 <div className="dir-body">
                   <h3>{d.title}</h3>
                   <p className="desc">{d.desc}</p>
-                  <div className="dir-price">
-                    <span className="val">{d.price}</span>
-                    <span className="from">{d.unit}</span>
-                  </div>
+                  {d.loggiaPrice ? (
+                    <div className="dir-pair">
+                      <span>Балкон <b>{d.price}</b></span>
+                      <span>Лоджия <b>{d.loggiaPrice}</b></span>
+                    </div>
+                  ) : (
+                    <div className="dir-price">
+                      <span className="val">{d.price}</span>
+                      <span className="from">{d.unit}</span>
+                    </div>
+                  )}
                   <span className="dir-arrow">{d.href ? "Смотреть подробнее" : "Записаться на замер"} <I.arrow style={{ width: 15, height: 15 }} /></span>
                 </div>
               </a>

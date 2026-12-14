@@ -20,9 +20,9 @@ const WIN_CONFIGS = [
   { id: "balcony", label: "Балконный блок", base: 19800, stdArea: 1.95, pic: "balcony" },
 ];
 const WIN_PROFILES = [
-  { id: "eco", label: "Эконом", k: 1.0, hint: "3 камеры · для остеклённых балконов" },
-  { id: "std", label: "Стандарт", k: 1.18, hint: "5 камер · для квартир, самый популярный" },
-  { id: "prem", label: "Тёплый премиум", k: 1.45, hint: "6 камер · для сибирской зимы и частных домов" },
+  { id: "eco", label: "Эконом", k: 1.0, hint: "3 камеры для остеклённых балконов" },
+  { id: "std", label: "Стандарт", k: 1.18, hint: "5 камер для квартир, самый популярный" },
+  { id: "prem", label: "Тёплый премиум", k: 1.45, hint: "6 камер для сибирской зимы и частных домов" },
 ];
 const WIN_OPTIONS = [
   { id: "sill", label: "Подоконник" },
@@ -35,8 +35,8 @@ const CEIL_TYPES = [
   { id: "gloss", label: "Глянцевый", m2: 450, hint: "Зрительно выше потолок" },
   { id: "satin", label: "Сатиновый", m2: 430, hint: "Мягкий блеск" },
 ];
-const WIN_PRICE_M2 = 20000;
-const CEIL_PRICE_M2 = 1300;
+const WIN_PRICE_M2 = 12000;
+const CEIL_PRICE_M2 = 800;
 
 const FURN_TYPES = [
   { id: "kitchen", label: "Кухня", pm: 17000 },
@@ -57,12 +57,12 @@ function calcWindows(s) {
   const prof = WIN_PROFILES.find((p) => p.id === s.profile);
   if (!cfg || !prof) return null;
   const area = (s.width / 1000) * (s.height / 1000);
-  const total = round100(area * WIN_PRICE_M2);
+  const total = Math.round(area * WIN_PRICE_M2);
   const wishes = [`профиль «${prof.label}»`].concat(WIN_OPTIONS.filter((o) => s.opts[o.id]).map((o) => o.label.toLowerCase()));
   return {
     total,
     lines: [
-      { l: `${cfg.label}, ${s.width}×${s.height} мм, ${area.toFixed(2).replace(".", ",")} м² × ${fmt(WIN_PRICE_M2)} руб. (${wishes.join(", ")})`, v: total },
+      { l: `${cfg.label}, ${s.width}×${s.height} мм, ${area.toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 6 })} м² × ${fmt(WIN_PRICE_M2)} руб. (${wishes.join(", ")})`, v: total },
     ],
   };
 }
@@ -70,7 +70,7 @@ function calcWindows(s) {
 function calcCeiling(s) {
   const t = CEIL_TYPES.find((x) => x.id === s.ceilType);
   if (!t) return null;
-  const total = round100(CEIL_PRICE_M2 * s.area);
+  const total = Math.round(CEIL_PRICE_M2 * s.area);
   return {
     total,
     lines: [
@@ -131,6 +131,24 @@ function Calculator({ open, onClose }) {
   }, [open]);
   React.useEffect(() => { if (sent && okRef.current) okRef.current.focus(); }, [sent]);
 
+  const dialogRef = React.useRef(null);
+  React.useLayoutEffect(() => {
+    if (!open) return;
+    const dialog = dialogRef.current;
+    const button = document.activeElement;
+    const previous = document.body.style.overflow;
+    dialog.showModal();
+    document.body.style.overflow = "hidden";
+    return () => {
+      dialog.close();
+      document.body.style.overflow = previous;
+      if (button && button.isConnected) button.focus({ preventScroll: true });
+    };
+  }, [open]);
+  React.useLayoutEffect(() => {
+    if (open && dialogRef.current) dialogRef.current.scrollTop = 0;
+  }, [open, flow, step]);
+
   if (!open) return null;
   const set = (patch) => setS((prev) => ({ ...prev, ...patch }));
 
@@ -149,7 +167,7 @@ function Calculator({ open, onClose }) {
     if (flow === "win") {
       if (step === 0) return !!s.object;
       if (step === 1) return !!s.config;
-      if (step === 2) return s.width >= 400 && s.height >= 400;
+      if (step === 2) return Number.isInteger(s.width) && Number.isInteger(s.height) && s.width >= 400 && s.width <= 4000 && s.height >= 400 && s.height <= 3000;
       if (step === 3) return !!s.profile;
       return true;
     }
@@ -193,15 +211,15 @@ function Calculator({ open, onClose }) {
         <div className="opt-grid cols-3">
           <OptCard sel={false} onClick={() => { setFlow("win"); setStep(0); }}>
             <span className="opt-vis"><I.window style={{ width: 36, height: 36 }} /></span>
-            <b>Окна</b><small>5 шагов · около минуты</small>
+            <b>Окна</b><small>5 шагов, около минуты</small>
           </OptCard>
           <OptCard sel={false} onClick={() => { setFlow("ceil"); setStep(0); }}>
             <span className="opt-vis"><I.ceiling style={{ width: 36, height: 36 }} /></span>
-            <b>Натяжные потолки</b><small>3 шага · полминуты</small>
+            <b>Натяжные потолки</b><small>3 шага, полминуты</small>
           </OptCard>
           <OptCard sel={false} onClick={() => { setFlow("furn"); setStep(0); }}>
             <span className="opt-vis"><I.furniture style={{ width: 36, height: 36 }} /></span>
-            <b>Мебель на заказ</b><small>3 шага · полминуты</small>
+            <b>Мебель на заказ</b><small>3 шага, полминуты</small>
           </OptCard>
         </div>
       </div>
@@ -290,7 +308,7 @@ function Calculator({ open, onClose }) {
       if (step === 2) return (
         <div>
           <h4 className="step-title">Размеры окна</h4>
-          <p className="step-hint">Примерно, с точностью до 10 см, точные размеры снимет замерщик</p>
+          <p className="step-hint">Укажите ширину от 400 до 4000 мм и высоту от 400 до 3000 мм. Точные размеры снимет замерщик.</p>
           <div className="dim-row">
             <div className="field">
               <label htmlFor="w-mm">Ширина, мм</label>
@@ -334,7 +352,7 @@ function Calculator({ open, onClose }) {
       if (step === 0) return (
         <div>
           <h4 className="step-title">Тип полотна</h4>
-          <p className="step-hint">Цена 1 300 руб. за квадратный метр</p>
+          <p className="step-hint">Цена 800 руб. за квадратный метр</p>
           <div className="opt-grid cols-3">
             {CEIL_TYPES.map((t) => (
               <OptCard key={t.id} sel={s.ceilType === t.id} onClick={() => set({ ceilType: t.id })}>
@@ -409,8 +427,10 @@ function Calculator({ open, onClose }) {
   };
 
   return (
-    <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="modal" role="dialog" aria-modal="true" aria-label="Калькулятор стоимости">
+    <dialog ref={dialogRef} className="modal-overlay" aria-label="Калькулятор стоимости"
+        onCancel={(e) => { e.preventDefault(); onClose(); }}
+        onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="modal">
         <div className="modal-head">
           <h3>{flow ? "Калькулятор: " + FLOWS[flow].title : "Калькулятор стоимости"}</h3>
           {flow && !isResult ? <span style={{ color: "var(--muted)", fontSize: 13, fontWeight: 700 }}>шаг {step + 1} из {totalSteps - 1}</span> : null}
@@ -434,7 +454,7 @@ function Calculator({ open, onClose }) {
           </div>
         ) : null}
       </div>
-    </div>
+    </dialog>
   );
 }
 

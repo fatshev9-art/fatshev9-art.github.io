@@ -22,7 +22,7 @@ function AboutStory({ onLead }) {
       <div className="wrap">
         <div className="about-grid">
           <div className="about-photo">
-            <img src="img/svetlana.jpg" width="379" height="447"
+            <img src="img/svetlana-10.webp" width="1277" height="1920"
               alt="Светлана Полежаева, руководитель компании ЛИОРА" />
           </div>
           <div className="about-text">
@@ -54,15 +54,8 @@ function AboutStory({ onLead }) {
 
 function AboutApp() {
   const [calcOpen, setCalcOpen] = React.useState(false);
-  const [preset, setPreset] = React.useState("");
-  const goLead = (direction) => {
-    if (typeof direction === "string") setPreset(direction);
-    const el = document.getElementById("lead");
-    if (el) {
-      const y = el.getBoundingClientRect().top + window.pageYOffset - 70;
-      window.scrollTo({ top: y, behavior: "smooth" });
-    }
-  };
+
+  const goLead = openLead;
   return (
     <div className="liora" data-character="warm"
       style={{ "--r-sm": "10px", "--r-md": "16px", "--r-lg": "24px", "--r-xl": "32px" }}>
@@ -72,7 +65,7 @@ function AboutApp() {
       <Numbers />
       <Why />
       <Directions onLead={goLead} />
-      <LeadForm presetDirection={preset} />
+      <LeadForm />
       <Footer />
       <Calculator open={calcOpen} onClose={() => setCalcOpen(false)} />
       <MobileBar onLead={goLead} />
