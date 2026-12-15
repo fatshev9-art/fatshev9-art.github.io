@@ -160,7 +160,27 @@ function LeadForm({ presetDirection }) {
       if (busy) return;
       const selected = e.detail;
       const generic = !selected || selected === "Запись на замер";
-      setWhat(generic ? presetDirection || "" : selected);
+      let topic = selected;
+      if (generic) {
+        const visible = (node) => {
+          if (!node) return false;
+          const { top, bottom } = node.getBoundingClientRect();
+          const header = document.querySelector(".hdr")?.getBoundingClientRect().bottom || 0;
+          return Math.min(bottom, window.innerHeight - 72) - Math.max(top, header) >= 80;
+        };
+        const gallery = document.querySelector(".mx-panel, .service-photos");
+        const active = gallery?.querySelector("#mx-panel-title, .chip[aria-pressed=true]")?.textContent;
+        const field = el.querySelector("#lf-what");
+        const current = field?.value;
+        topic = presetDirection || "";
+        if (active && visible(gallery)) {
+          topic = current?.startsWith(active + ", ") ? current : active;
+        } else if (current && visible(el.querySelector(".lead-form")) &&
+                   current !== BILL_REQUEST && !/^(Оплата|Консультация)/.test(current)) {
+          topic = current;
+        }
+      }
+      setWhat(topic);
       setErrs({});
       setSent(false);
       setFailed(false);
